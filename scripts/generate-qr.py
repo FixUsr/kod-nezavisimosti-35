@@ -30,6 +30,7 @@ import ipaddress
 import json
 import math
 import re
+import shutil
 import struct
 import sys
 import zlib
@@ -50,6 +51,8 @@ except ImportError as exc:  # pragma: no cover - защита от повреж�
 
 DEFAULT_OUTPUT = PROJECT_ROOT / "qr-codes"
 DEFAULT_CONFIG = PROJECT_ROOT / "config" / "config.js"
+START_POSTER_SOURCE = PROJECT_ROOT / "assets" / "images" / "start-poster.jpg"
+START_HINT = "Первая станция ждет тебя там, где живут слова великого Абая."
 TARGET_PNG_SIZE = 1600
 QUIET_ZONE_MODULES = 4
 EXPECTED_SECRETS = list("ҚАЗАҚСТАН") + ["35"]
@@ -259,8 +262,28 @@ def load_final_page(project_root: Path) -> str:
     return route
 
 
+def load_start_page(project_root: Path) -> bool:
+    page = project_root / "index.html"
+    if not page.is_file():
+        raise QrGenerationError("Не найдена стартовая страница index.html.")
+    source = page.read_text(encoding="utf-8")
+    if START_HINT not in source:
+        raise QrGenerationError("На стартовой странице нет подсказки к первой станции.")
+    if re.search(r'href="[^"]*(?:/s/|/f/|station-|finish/)', source):
+        raise QrGenerationError("Стартовая страница не должна ссылаться на станции или финал.")
+    return True
+
+
 def build_targets(base_url: str, stations: list[dict], final_route: str) -> list[dict]:
-    targets = []
+    targets = [
+        {
+            "file": "start",
+            "url": base_url,
+            "heading": "Старт",
+            "title": "Первая станция",
+            "location": "Стартовая страница",
+        }
+    ]
     for station in stations:
         targets.append(
             {
@@ -280,8 +303,8 @@ def build_targets(base_url: str, stations: list[dict], final_route: str) -> list
             "location": "Финальная страница",
         }
     )
-    if len(targets) != 11 or len({target["url"] for target in targets}) != 11:
-        raise QrGenerationError("Внутренняя ошибка: ожидается 11 уникальных QR-кодов.")
+    if len(targets) != 12 or len({target["url"] for target in targets}) != 12:
+        raise QrGenerationError("Внутренняя ошибка: ожидается 12 уникальных QR-кодов.")
     return targets
 
 
@@ -437,6 +460,55 @@ def build_print_sheet(targets: list[dict], base_url: str, generated_at: str) -> 
 """
 
 
+def build_start_poster(output_dir: Path, start_target: dict, generated_at: str) -> None:
+    if not START_POSTER_SOURCE.is_file():
+        raise QrGenerationError(
+            "Не найден исходный макет стартового плаката assets/images/start-poster.jpg."
+        )
+    background = output_dir / "start-poster-background.jpg"
+    shutil.copyfile(START_POSTER_SOURCE, background)
+
+    poster = f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Стартовый плакат · Код Независимости — 35</title>
+  <style>
+    @page {{ size: A4 portrait; margin: 0; }}
+    * {{ box-sizing: border-box; }}
+    html {{ background: #e9eef2; }}
+    body {{ margin: 0; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }}
+    .screen-note {{ max-width: 190mm; margin: 8mm auto 0; padding: 4mm 5mm; border: 1px solid #9aa8b2; background: #fff; font-size: 10.5pt; line-height: 1.45; }}
+    .screen-note strong {{ display: block; margin-bottom: 2mm; }}
+    .poster {{ position: relative; width: 210mm; height: 280mm; margin: 10mm auto; overflow: hidden; background: #fff; box-shadow: 0 6mm 20mm rgba(0,0,0,.2); }}
+    .poster-bg {{ display: block; width: 100%; height: 100%; }}
+    .start-qr {{ position: absolute; left: 38.3%; top: 67.3%; width: 23.15%; height: auto; background: #fff; }}
+    @media print {{
+      html {{ background: #fff; }}
+      .screen-note {{ display: none !important; }}
+      .poster {{ margin: 8.5mm auto 0; box-shadow: none; break-inside: avoid; }}
+    }}
+  </style>
+</head>
+<body>
+  <aside class="screen-note">
+    <strong>Стартовый плакат</strong>
+    Печать: A4, книжная ориентация, масштаб 100%, без дополнительных полей.
+    QR-код уже вставлен в рамку. Не публикуйте этот файл с QR в интернете.
+    Сгенерировано: {html.escape(generated_at)}. Адрес старта: {html.escape(start_target['url'])}.
+  </aside>
+  <main class="poster">
+    <img class="poster-bg" src="start-poster-background.jpg" alt="Плакат «День Независимости Республики Казахстан»" width="864" height="1152">
+    <img class="start-qr" src="start.png" alt="QR-код стартовой страницы квеста" width="1640" height="1640">
+  </main>
+</body>
+</html>
+"""
+    (output_dir / "start-poster.html").write_text(poster, encoding="utf-8")
+
+
 def write_manifest(output_dir: Path, base_url: str, generated_at: str, targets: list[dict]) -> None:
     manifest = {
         "quest": "Код Независимости — 35",
@@ -471,12 +543,16 @@ def write_manifest(output_dir: Path, base_url: str, generated_at: str, targets: 
         "ВАЖНО: это локальные материалы организатора.\n"
         "Не публикуйте их в интернете и не добавляйте в публичный репозиторий.\n\n"
         "Файлы:\n"
+        "  start.png / start.svg — QR-код стартовой страницы\n"
+        "  start-poster.html — плакат с этим QR в рамке\n"
+        "  start-poster-background.jpg — фон плаката\n"
         "  station-1.png … station-10.png — QR-коды станций\n"
         "  station-1.svg … station-10.svg — векторные версии\n"
         "  finish.png / finish.svg — финальная страница\n"
-        "  print-sheet.html — лист для печати\n"
+        "  print-sheet.html — лист QR-кодов станций и финала\n"
         "  manifest.json — соответствие файлов и адресов\n\n"
-        "Печать: A4, альбомная, масштаб 100%. Размер QR — 13,5 × 13,5 см.\n"
+        "Печать станций: A4, альбомная, масштаб 100%.\n"
+        "Печать стартового плаката: A4, книжная, масштаб 100%.\n"
     )
     (output_dir / "README.txt").write_text(readme, encoding="utf-8")
 
@@ -485,11 +561,7 @@ def main() -> int:
     args = parse_args()
     try:
         project_root = Path(args.project).resolve()
-        if (project_root / "index.html").exists():
-            raise QrGenerationError(
-                "В корне проекта найден index.html. По условиям квеста главной "
-                "страницы быть не должно — удалите её."
-            )
+        load_start_page(project_root)
 
         if args.base_url is not None:
             raw_base_url = args.base_url
@@ -522,13 +594,15 @@ def main() -> int:
                 f"{png_path.name:<16} {dimension}x{dimension}px, QR v{version}"
             )
 
-        print_sheet = build_print_sheet(targets, base_url, generated_at)
+        print_sheet = build_print_sheet(targets[1:], base_url, generated_at)
         (output_dir / "print-sheet.html").write_text(print_sheet, encoding="utf-8")
+        build_start_poster(output_dir, targets[0], generated_at)
         write_manifest(output_dir, base_url, generated_at, targets)
 
         print()
-        print(f"Готово: {len(targets)} QR-кодов.")
-        print(f"Печатный лист: {output_dir / 'print-sheet.html'}")
+        print(f"Готово: {len(targets)} QR-кодов, включая стартовый.")
+        print(f"Печатный лист станций: {output_dir / 'print-sheet.html'}")
+        print(f"Стартовый плакат: {output_dir / 'start-poster.html'}")
         print("Не добавляйте папку qr-codes в git — она исключена через .gitignore.")
         return 0
     except QrGenerationError as exc:

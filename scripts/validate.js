@@ -91,7 +91,14 @@ const expectedHints = [
   "Внимание! Собери все 9 букв и 1 число в единый пароль и введи его на финальном плакате у поста охраны / в актовом зале!"
 ];
 
-check(!exists("index.html"), "Главной страницы index.html нет");
+const START_HINT = "Первая станция ждет тебя там, где живут слова великого Абая.";
+check(exists("index.html"), "Стартовая страница index.html существует");
+if (exists("index.html")) {
+  const startSource = read("index.html");
+  check(startSource.includes(START_HINT), "На стартовой странице есть подсказка к первой станции");
+  check(!/href="[^"]*(?:\/s\/|\/f\/|station-|finish\/)/i.test(startSource), "Стартовая страница не ведёт к станциям напрямую");
+  check(startSource.includes('name="robots"') && startSource.includes("noindex"), "Стартовая страница закрыта от индексации");
+}
 check(!exists("data/stations.js"), "Нет общего файла со всеми станциями");
 check(!exists("assets/js/home.js"), "Нет скрипта главной страницы");
 
@@ -186,7 +193,7 @@ if (exists("assets/js/finish.js")) {
   check(!/toggle|password-toggle/i.test(finishScript), "На финале нет переключателя пароля");
 }
 
-const htmlPages = ["404.html", ...stationPages.map((item) => item.page), ...finalPages.map((item) => item.page)];
+const htmlPages = ["index.html", "404.html", ...stationPages.map((item) => item.page), ...finalPages.map((item) => item.page)];
 htmlPages.forEach((page) => {
   check(exists(page), "Страница существует: " + page);
   if (!exists(page)) return;
@@ -277,6 +284,7 @@ if (station7) {
   check(page.split(kuyTitle).length - 1 === 1, "Название кюя упоминается только один раз — в варианте ответа");
 }
 const publicTexts = [
+  "index.html",
   ...stationPages.map((item) => item.page),
   ...finalPages.map((item) => item.page),
   "404.html",
@@ -299,6 +307,8 @@ if (exists("scripts/generate-qr.py")) {
   check(qrSource.includes("load_station_pages"), "QR-скрипт находит изолированные страницы");
   check(qrSource.includes("ROUTE_PATTERN"), "QR-скрипт проверяет случайные адреса");
   check(qrSource.includes("Не публикуйте"), "QR-скрипт предупреждает о приватности кодов");
+  check(qrSource.includes("start-poster.html"), "QR-скрипт создаёт стартовый плакат");
+  check(qrSource.includes("start.png"), "QR-скрипт создаёт QR стартовой страницы");
 }
 
 check(exists("robots.txt") && read("robots.txt").includes("Disallow: /"), "robots.txt закрывает индексацию");
@@ -315,12 +325,17 @@ if (exists("scripts/google-apps-script.gs")) {
 if (exists("qr-codes/manifest.json")) {
   try {
     const manifest = JSON.parse(read("qr-codes/manifest.json"));
-    check(manifest.count === 11, "QR-манифест содержит 11 кодов");
+    check(manifest.count === 12, "QR-манифест содержит 12 кодов: старт, 10 станций, финал");
     check(manifest.private === true, "QR-манифест помечен как приватный");
     const expectedUrls = new Set([
+      manifest.baseUrl,
       ...stations.map((station) => manifest.baseUrl + station._route),
       ...finalPages.map((item) => manifest.baseUrl + item.route)
     ]);
+    check(exists("qr-codes/start.png") && exists("qr-codes/start.svg"), "Есть QR стартовой страницы");
+    check(exists("qr-codes/start-poster.html"), "Есть стартовый плакат с QR");
+    check(exists("qr-codes/start-poster-background.jpg"), "Есть фон стартового плаката");
+    check(exists("assets/images/start-poster.jpg"), "Исходный макет стартового плаката сохранён в проекте");
     check(
       manifest.codes.every((code) => expectedUrls.has(code.url)),
       "QR-коды указывают на актуальные случайные страницы"

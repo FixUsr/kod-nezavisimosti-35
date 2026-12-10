@@ -894,6 +894,57 @@ button {
   z-index: 1;
 }
 
+
+/* -------------------------------- Start page ------------------------------ */
+
+.start-hero {
+  display: grid;
+  min-height: 62vh;
+  place-items: center;
+  padding: 46px 0 64px;
+  background:
+    radial-gradient(circle at 50% 15%, rgba(254, 197, 12, 0.17), transparent 22rem),
+    radial-gradient(circle at 5% 100%, rgba(0, 168, 200, 0.18), transparent 26rem);
+}
+
+.start-card {
+  width: min(680px, 100%);
+  padding: clamp(28px, 6vw, 54px);
+  border: 1px solid rgba(254, 197, 12, 0.5);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(254, 197, 12, 0.16), transparent 18rem),
+    rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.start-card .eyebrow {
+  justify-content: center;
+}
+
+.start-card .eyebrow::before {
+  display: none;
+}
+
+.start-card h1 {
+  margin: 0 0 22px;
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.start-hint {
+  max-width: 520px;
+  margin: 0 auto;
+  color: var(--sky-900);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.4vw, 1.85rem);
+  line-height: 1.4;
+}
+
 /* ------------------------------ Station pages ----------------------------- */
 
 .station-hero {
