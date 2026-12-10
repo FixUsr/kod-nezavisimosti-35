@@ -4,6 +4,8 @@
 статический сайт: 10 станций, 5 вопросов на каждой, секретные элементы,
 подсказки о следующей локации и финальная страница с проверкой пароля.
 
+- **Опубликованный сайт:** [fixusr.github.io/kod-nezavisimosti-35](https://fixusr.github.io/kod-nezavisimosti-35/)
+- **Готовый лист QR-кодов для печати:** [qr-codes/print-sheet.html](https://fixusr.github.io/kod-nezavisimosti-35/qr-codes/print-sheet.html)
 - **Итоговый пароль:** `Қазақстан35`
 - **Секретные элементы станций 1–9:** `Қ`, `А`, `З`, `А`, `Қ`, `С`, `Т`, `А`, `Н`
 - **Секретный элемент станции 10:** `35`
@@ -30,7 +32,7 @@
   отправка не подтверждена, сайт честно сообщает, что результат не отправлен.
 - Тестовый MP3 для станции 7 и нативный аудиоплеер.
 - Генератор 11 QR-кодов: PNG высокого разрешения, SVG и печатный лист A4.
-- GitHub Actions для автоматического развёртывания на GitHub Pages.
+- Готовый workflow GitHub Actions и автоматическая публикация GitHub Pages.
 - Встроенная проверка содержимого: `node scripts/validate.js`.
 
 ---
@@ -134,48 +136,52 @@ URL развёрнутого веб-приложения Google Apps Script. Е�
 
 ## Публикация на GitHub Pages
 
-### 1. Создайте репозиторий и отправьте файлы
+Сайт уже опубликован и доступен по адресу
+<https://fixusr.github.io/kod-nezavisimosti-35/>.
 
-```bash
-git init
-git add .
-git commit -m "Квест «Код Независимости — 35»"
-git branch -M main
-git remote add origin https://github.com/ВАШ-ЛОГИН/quest-35.git
-git push -u origin main
-```
+Текущая схема публикации — **Deploy from a branch**:
 
-Имя репозитория может быть любым. Если репозиторий называется
-`username.github.io`, сайт будет в корне домена. Для остальных репозиториев
-адрес будет вида `https://username.github.io/имя-репозитория/`.
+- ветка: `main`;
+- папка: `/ (root)`;
+- файл `.nojekyll` отключает обработку Jekyll, поэтому статические файлы
+  публикуются как есть;
+- каждый push в `main` автоматически запускает новую сборку GitHub Pages.
 
-### 2. Включите GitHub Actions
+Проверить настройку: **Settings → Pages → Build and deployment**.
 
-В репозитории: **Settings → Pages → Build and deployment → Source →
-GitHub Actions**.
+### Если разворачиваете копию проекта
 
-Workflow `.github/workflows/deploy.yml` уже готов. Он:
+1. Создайте репозиторий и отправьте файлы.
+2. Включите **Settings → Pages → Source → Deploy from a branch → main / (root)**.
+3. После первой публикации запишите реальный адрес в `config/config.js`:
 
-1. запускает `node scripts/validate.js`;
-2. собирает статическую папку `_site`;
-3. публикует её на GitHub Pages.
+   ```js
+   siteUrl: "https://ВАШ-ЛОГИН.github.io/ВАШ-РЕПОЗИТОРИЙ/"
+   ```
 
-После push в `main` откройте вкладку **Actions** и дождитесь успешного
-развёртывания. Точный адрес сайта показан в **Settings → Pages** и в среде
-`github-pages` выполненного workflow.
+4. Закоммитьте изменение и перегенерируйте QR-коды (см. ниже).
 
-### 3. Запишите реальный адрес в конфиг
+Для репозитория `username.github.io` сайт будет в корне домена. Для остальных
+репозиториев адрес имеет вид `https://username.github.io/имя-репозитория/`.
 
-После публикации откройте `config/config.js` и укажите реальный URL:
+### Вариант с GitHub Actions
 
-```js
-siteUrl: "https://username.github.io/quest-35/"
-```
+В проекте есть готовый workflow `.github/workflows/deploy.yml`. В текущем
+репозитории он **отключён**, потому что Pages собирается напрямую из ветки.
+Чтобы перейти на Actions:
 
-Закоммитьте изменение. Workflow переопубликует сайт. Без этого шага QR-коды
-создавать нельзя.
+1. Включите workflow: **Actions → Deploy quest to GitHub Pages → Enable workflow**.
+2. Переключите **Settings → Pages → Source** на **GitHub Actions**.
+3. Запустите workflow вручную или сделайте push в `main`.
 
-### 4. Сгенерируйте QR-коды
+Workflow проверяет содержимое, собирает `_site` и публикует артефакт. Он
+пригодится, если в аккаунте доступны GitHub Actions и нужна отдельная стадия
+проверки перед публикацией.
+
+### 4. Генерация QR-кодов
+
+QR-коды для текущего сайта уже созданы и лежат в `qr-codes/`. При смене адреса
+или содержимого их нужно перегенерировать.
 
 Для скрипта нужен Python 3.10+ и больше ничего: генератор QR уже лежит в `scripts/vendor/`.
 
