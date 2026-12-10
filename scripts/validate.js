@@ -174,6 +174,16 @@ if (finalPages.length === 1) {
   check(finishSource.includes('id="team-name"'), "Финальная страница содержит название команды");
   check(finishSource.includes('id="team-grade"'), "Финальная страница содержит класс");
   check(finishSource.includes('id="team-members"'), "Финальная страница содержит участников");
+  check(/не закрывайте страницу/i.test(finishSource), "Финальная форма просит не закрывать страницу");
+  check(!/toggle-password|password-toggle/.test(finishSource), "На финале нет переключателя показа пароля");
+}
+
+if (exists("assets/js/finish.js")) {
+  const finishScript = read("assets/js/finish.js");
+  check(finishScript.includes("Не закрывайте эту страницу"), "Экран финала просит не закрывать страницу");
+  check(finishScript.includes("Покажите этот экран организаторам"), "Экран финала просит показать результат организаторам");
+  check(!/НЕ отправлен|не отправлен организаторам|Результат отправлен/i.test(finishScript), "На финале нет сообщений о статусе отправки");
+  check(!/toggle|password-toggle/i.test(finishScript), "На финале нет переключателя пароля");
 }
 
 const htmlPages = ["404.html", ...stationPages.map((item) => item.page), ...finalPages.map((item) => item.page)];
@@ -192,7 +202,8 @@ htmlPages.forEach((page) => {
     page + ": нет ссылок на другие страницы (только внутристраничный skip-link)"
   );
   check(!/href="[^"]*(?:index\.html|\/s\/|\/f\/|station-|finish\/)/i.test(source), page + ": нет скрытых переходов между страницами");
-  check(!/localStorage|sessionStorage|data-progress|storage-note|finish-collected/i.test(source), page + ": нет сохранения прогресса и счётчиков");
+  check(!/localStorage|sessionStorage|data-progress|storage-note|finish-collected|header-progress/i.test(source), page + ": нет сохранения прогресса и счётчиков");
+  check(!/toggle-password|password-toggle/i.test(source), page + ": нет переключателя показа пароля");
 
   const references = [...source.matchAll(/(?:href|src)="([^"]+)"/g)]
     .map((match) => match[1])
@@ -249,6 +260,7 @@ if (exists("config/config.js")) {
 
 const coreSource = exists("assets/js/core.js") ? read("assets/js/core.js") : "";
 check(coreSource.includes('FINAL_PASSWORD = "Қазақстан35"'), "Финальный пароль корректен");
+check(!/header-progress/.test(read("assets/css/styles.css")), "В стилях не осталось счётчика с часами");
 ["assets/js/core.js", "assets/js/station.js", "assets/js/finish.js"].forEach((file) => {
   const source = read(file);
   check(!/localStorage|sessionStorage|indexedDB/.test(source), file + ": не сохраняет данные на устройстве");
