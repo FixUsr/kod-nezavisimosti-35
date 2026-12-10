@@ -1123,8 +1123,10 @@ button {
 }
 
 .audio-card audio {
+  display: block;
   width: 100%;
-  min-height: 44px;
+  height: 54px;
+  min-height: 54px;
 }
 
 .audio-meta {

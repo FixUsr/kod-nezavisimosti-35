@@ -1,16 +1,11 @@
 /*
- * Общая логика проекта «Код Независимости — 35».
- * Страницы станций не связаны ссылками: каждая открывается только
- * по своему QR-коду. Здесь хранится прогресс и общие утилиты.
+ * Общие утилиты квеста «Код Независимости — 35».
+ * Страницы ничего не сохраняют: каждое открытие QR-кода начинает станцию заново.
  */
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "kod-nezavisimosti-35:progress:v2";
   var FINAL_PASSWORD = "Қазақстан35";
-  var TOTAL_STATIONS = 10;
-  var MEMORY_STORAGE = null;
-  var memoryOnly = false;
 
   var DEFAULT_CONFIG = {
     siteUrl: "",
@@ -33,146 +28,6 @@
       return path;
     }
     return new URL(path.replace(/^\.\//, ""), siteRoot()).href;
-  }
-
-  function emptyProgress() {
-    return {
-      version: 2,
-      completed: {},
-      stationState: {},
-      finish: null,
-      updatedAt: new Date().toISOString()
-    };
-  }
-
-  function readRaw() {
-    try {
-      return window.localStorage.getItem(STORAGE_KEY) || null;
-    } catch (error) {
-      memoryOnly = true;
-      return MEMORY_STORAGE;
-    }
-  }
-
-  function writeRaw(value) {
-    MEMORY_STORAGE = value;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, value);
-      return true;
-    } catch (error) {
-      memoryOnly = true;
-      return false;
-    }
-  }
-
-  function sanitizeProgress(value) {
-    var progress = emptyProgress();
-    if (!value || typeof value !== "object") return progress;
-
-    if (value.completed && typeof value.completed === "object") {
-      Object.keys(value.completed).forEach(function (slug) {
-        var record = value.completed[slug];
-        if (!record || typeof record !== "object") return;
-        var number = Number(record.number);
-        if (!Number.isInteger(number) || number < 1 || number > TOTAL_STATIONS) return;
-        if (typeof record.secret !== "string" || !record.secret) return;
-        progress.completed[slug] = {
-          number: number,
-          secret: record.secret,
-          title: typeof record.title === "string" ? record.title : "Станция " + number,
-          completedAt: typeof record.completedAt === "string"
-            ? record.completedAt
-            : new Date().toISOString()
-        };
-      });
-    }
-
-    if (value.stationState && typeof value.stationState === "object") {
-      Object.keys(value.stationState).forEach(function (slug) {
-        var state = value.stationState[slug];
-        if (!state || typeof state !== "object") return;
-        var current = Number.isInteger(state.current) ? state.current : 0;
-        var correct = Number.isInteger(state.correct) ? state.correct : 0;
-        progress.stationState[slug] = {
-          current: Math.max(0, Math.min(5, current)),
-          correct: Math.max(0, Math.min(5, correct))
-        };
-      });
-    }
-
-    if (value.finish && typeof value.finish === "object") {
-      progress.finish = value.finish;
-    }
-
-    progress.updatedAt = typeof value.updatedAt === "string"
-      ? value.updatedAt
-      : new Date().toISOString();
-    return progress;
-  }
-
-  function getProgress() {
-    var raw = readRaw();
-    if (!raw) return emptyProgress();
-    try {
-      return sanitizeProgress(JSON.parse(raw));
-    } catch (error) {
-      return emptyProgress();
-    }
-  }
-
-  function saveProgress(progress) {
-    progress.updatedAt = new Date().toISOString();
-    return writeRaw(JSON.stringify(progress));
-  }
-
-  function completeStation(station) {
-    if (!station || !station.slug) return getProgress();
-    var progress = getProgress();
-    progress.completed[station.slug] = {
-      number: station.number,
-      secret: station.secret,
-      title: station.title,
-      completedAt: new Date().toISOString()
-    };
-    progress.stationState[station.slug] = { current: 5, correct: 5 };
-    saveProgress(progress);
-    return progress;
-  }
-
-  function saveStationState(slug, current, correct) {
-    var progress = getProgress();
-    progress.stationState[slug] = {
-      current: Math.max(0, Math.min(5, current)),
-      correct: Math.max(0, Math.min(5, correct))
-    };
-    saveProgress(progress);
-  }
-
-  function isCompleted(slug) {
-    return Boolean(getProgress().completed[slug]);
-  }
-
-  function completedCount() {
-    return Object.keys(getProgress().completed).length;
-  }
-
-  function collectedElements() {
-    var progress = getProgress();
-    return Object.keys(progress.completed)
-      .map(function (slug) {
-        return Object.assign({ slug: slug }, progress.completed[slug]);
-      })
-      .sort(function (a, b) { return a.number - b.number; });
-  }
-
-  function saveFinishRecord(record) {
-    var progress = getProgress();
-    progress.finish = record;
-    saveProgress(progress);
-  }
-
-  function getFinishRecord() {
-    return getProgress().finish;
   }
 
   function normalizePassword(value) {
@@ -201,23 +56,6 @@
     }
   }
 
-  function formatAlmatyDateShort(value) {
-    var date = value instanceof Date ? value : new Date(value);
-    if (!Number.isFinite(date.getTime())) return "—";
-    try {
-      return new Intl.DateTimeFormat("ru-RU", {
-        timeZone: "Asia/Almaty",
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      }).format(date);
-    } catch (error) {
-      return date.toLocaleString("ru-RU");
-    }
-  }
-
   function makeId() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") {
       return window.crypto.randomUUID();
@@ -232,53 +70,24 @@
     return element;
   }
 
-  function updateShell() {
-    var count = completedCount();
-    document.querySelectorAll("[data-progress-count]").forEach(function (node) {
-      node.textContent = String(count);
-    });
-    document.querySelectorAll("[data-progress-aria]").forEach(function (node) {
-      node.setAttribute("aria-label", "Пройдено станций: " + count + " из " + TOTAL_STATIONS);
-    });
+  function initShell() {
+    document.documentElement.classList.add("js");
     document.querySelectorAll("[data-current-year]").forEach(function (node) {
       node.textContent = String(new Date().getFullYear());
     });
-    if (memoryOnly) {
-      var warning = document.querySelector("[data-storage-warning]");
-      if (warning) warning.hidden = false;
-    }
-  }
-
-  function initShell() {
-    document.documentElement.classList.add("js");
-    updateShell();
   }
 
   window.QuestApp = {
     FINAL_PASSWORD: FINAL_PASSWORD,
-    TOTAL_STATIONS: TOTAL_STATIONS,
-    STORAGE_KEY: STORAGE_KEY,
     getConfig: getConfig,
     siteRoot: siteRoot,
     resolveAsset: resolveAsset,
-    getProgress: getProgress,
-    saveProgress: saveProgress,
-    completeStation: completeStation,
-    saveStationState: saveStationState,
-    isCompleted: isCompleted,
-    completedCount: completedCount,
-    collectedElements: collectedElements,
-    saveFinishRecord: saveFinishRecord,
-    getFinishRecord: getFinishRecord,
     normalizePassword: normalizePassword,
     checkPassword: checkPassword,
     formatAlmatyDate: formatAlmatyDate,
-    formatAlmatyDateShort: formatAlmatyDateShort,
     makeId: makeId,
     createElement: createElement,
-    updateShell: updateShell,
-    initShell: initShell,
-    isMemoryOnly: function () { return memoryOnly; }
+    initShell: initShell
   };
 
   if (document.readyState === "loading") {
@@ -286,5 +95,4 @@
   } else {
     initShell();
   }
-  window.addEventListener("pageshow", updateShell);
 })();

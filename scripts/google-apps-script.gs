@@ -26,8 +26,6 @@ var HEADERS = [
   "Класс",
   "Участники",
   "Пароль",
-  "Станций пройдено",
-  "Собранные элементы",
   "Страница отправки",
   "Получено сервером (Алматы)",
   "Получено сервером (ISO)"
@@ -78,10 +76,6 @@ function doPost(event) {
       completedAt = receivedAt;
     }
 
-    var collected = Array.isArray(data.collected)
-      ? data.collected.map(function (item) { return String(item); }).join(", ")
-      : "";
-
     sheet.appendRow([
       submissionId,
       data.completedAtLocal || formatDate_(completedAt),
@@ -90,8 +84,6 @@ function doPost(event) {
       cleanText_(data.grade, 40),
       cleanText_(data.members, 500),
       EXPECTED_PASSWORD,
-      Number(data.stationsCompleted) || 0,
-      collected,
       cleanText_(data.pageUrl, 500),
       formatDate_(receivedAt),
       receivedAt.toISOString()
@@ -159,11 +151,9 @@ function ensureHeader_(sheet) {
   sheet.setColumnWidth(5, 90);
   sheet.setColumnWidth(6, 260);
   sheet.setColumnWidth(7, 140);
-  sheet.setColumnWidth(8, 120);
-  sheet.setColumnWidth(9, 180);
-  sheet.setColumnWidth(10, 300);
-  sheet.setColumnWidth(11, 200);
-  sheet.setColumnWidth(12, 220);
+  sheet.setColumnWidth(8, 300);
+  sheet.setColumnWidth(9, 200);
+  sheet.setColumnWidth(10, 220);
   sheet.getRange(1, 1, sheet.getMaxRows(), HEADERS.length)
     .setVerticalAlignment("top")
     .setWrap(true);

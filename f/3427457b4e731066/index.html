@@ -21,15 +21,7 @@
           <span>Финальная страница</span>
         </span>
       </div>
-      <div class="header-progress" data-progress-aria aria-label="Пройдено станций">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
-          <path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <span class="label">Пройдено</span>
-        <span><span class="count" data-progress-count>0</span> / 10</span>
-      </div>
-    </div>
+</div>
   </header>
 
   <main id="main">
@@ -41,7 +33,6 @@
           Поздравляем! Если ты здесь, значит, в твоих руках все 10 элементов шифра.
           Сложи 9 букв в слово, добавь число и введи пароль вместе с данными команды.
         </p>
-        <div class="finish-collected" id="finish-collected" aria-label="Собранные элементы"></div>
       </div>
     </section>
 
@@ -96,17 +87,15 @@
               <button class="button button-primary button-wide form-submit" type="submit" id="submit-result">Завершить квест</button>
               <p class="form-privacy">
                 Если организаторы подключили Google Apps Script, данные команды и время завершения
-                будут отправлены в таблицу. Если адрес не настроен, сайт сообщит об этом и сохранит
-                результат только на этом устройстве.
+                будут отправлены в таблицу. Если адрес не настроен, сайт сообщит об этом. На устройстве
+                данные не сохраняются.
               </p>
             </form>
           </div>
         </div>
 
         <div class="finish-view" id="finish-view" hidden></div>
-
-        <p class="storage-note" data-storage-warning hidden>Браузер не разрешает сохранение прогресса. Результат может не сохраниться после перезагрузки страницы.</p>
-        <noscript>
+<noscript>
           <div class="form-status is-error">Для проверки пароля и отправки результата нужен JavaScript. Включите его в настройках браузера.</div>
         </noscript>
       </div>

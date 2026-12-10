@@ -192,6 +192,7 @@ htmlPages.forEach((page) => {
     page + ": нет ссылок на другие страницы (только внутристраничный skip-link)"
   );
   check(!/href="[^"]*(?:index\.html|\/s\/|\/f\/|station-|finish\/)/i.test(source), page + ": нет скрытых переходов между страницами");
+  check(!/localStorage|sessionStorage|data-progress|storage-note|finish-collected/i.test(source), page + ": нет сохранения прогресса и счётчиков");
 
   const references = [...source.matchAll(/(?:href|src)="([^"]+)"/g)]
     .map((match) => match[1])
@@ -248,7 +249,11 @@ if (exists("config/config.js")) {
 
 const coreSource = exists("assets/js/core.js") ? read("assets/js/core.js") : "";
 check(coreSource.includes('FINAL_PASSWORD = "Қазақстан35"'), "Финальный пароль корректен");
-check(coreSource.includes("TOTAL_STATIONS = 10"), "Всего станций — 10");
+["assets/js/core.js", "assets/js/station.js", "assets/js/finish.js"].forEach((file) => {
+  const source = read(file);
+  check(!/localStorage|sessionStorage|indexedDB/.test(source), file + ": не сохраняет данные на устройстве");
+});
+check(!coreSource.includes("Собрано") && !coreSource.includes("progress"), "В общем скрипте нет логики прогресса");
 
 const kuyTitle = "\u0410\u0434\u0430\u0439";
 const station7 = stations.find((station) => station.number === 7);
@@ -289,6 +294,11 @@ check(exists(".github/workflows/deploy.yml"), "Workflow GitHub Pages сущес�
 check(exists(".nojekyll"), "Файл .nojekyll существует");
 check(exists("README.md"), "README.md существует");
 check(exists("scripts/google-apps-script.gs"), "Обработчик Google Apps Script существует");
+if (exists("scripts/google-apps-script.gs")) {
+  const gasSource = read("scripts/google-apps-script.gs");
+  check(!gasSource.includes("stationsCompleted"), "Google Sheets не ждёт сохранённый прогресс станций");
+  check(!gasSource.includes("Собранные элементы"), "Google Sheets не содержит колонку собранных элементов");
+}
 
 if (exists("qr-codes/manifest.json")) {
   try {

@@ -1,6 +1,7 @@
 /*
  * Финальная страница: проверка пароля, данные команды, фиксация времени
- * и отправка результата в Google Apps Script Web App.
+ * и необязательная отправка результата в Google Apps Script.
+ * Страница ничего не сохраняет: при повторном открытии форма начинается заново.
  */
 (function () {
   "use strict";
@@ -14,10 +15,7 @@
   var passwordInput = document.getElementById("finish-password");
   var toggleButton = document.getElementById("toggle-password");
   var submitButton = document.getElementById("submit-result");
-  var collectedChips = document.getElementById("finish-collected");
   var submitting = false;
-
-  renderCollectedChips();
 
   if (toggleButton && passwordInput) {
     toggleButton.addEventListener("click", function () {
@@ -40,39 +38,6 @@
     });
   }
 
-  var existingRecord = App.getFinishRecord();
-  if (existingRecord && existingRecord.team && existingRecord.completedAt) {
-    renderCompletion(existingRecord, false);
-  }
-
-  function renderCollectedChips() {
-    if (!collectedChips) return;
-    collectedChips.innerHTML = "";
-    var progress = App.getProgress();
-    var byNumber = {};
-    Object.keys(progress.completed).forEach(function (slug) {
-      var record = progress.completed[slug];
-      byNumber[record.number] = record;
-    });
-    for (var number = 1; number <= App.TOTAL_STATIONS; number += 1) {
-      var record = byNumber[number];
-      var chip = App.createElement("span", "finish-chip" + (record ? " is-unlocked" : ""));
-      chip.textContent = record ? record.secret : "?";
-      chip.setAttribute(
-        "title",
-        record
-          ? "Станция " + number + " · " + record.title + " — элемент получен"
-          : "Станция " + number + " — ещё не пройдена"
-      );
-      collectedChips.appendChild(chip);
-    }
-    collectedChips.appendChild(App.createElement(
-      "span",
-      "finish-collected-count",
-      "Собрано " + App.completedCount() + " из " + App.TOTAL_STATIONS
-    ));
-  }
-
   async function handleSubmit(event) {
     event.preventDefault();
     if (submitting) return;
@@ -83,7 +48,7 @@
       passwordInput.setAttribute("aria-invalid", "true");
       showFormStatus(
         "error",
-        "Пароль неверный. Проверьте порядок букв, казахские символы и попробуйте снова. Подсказки к ответу нет."
+        "Пароль неверный. Проверьте порядок букв, казахские символы и попробуйте снова."
       );
       passwordInput.focus();
       return;
@@ -119,15 +84,13 @@
     submitButton.textContent = "Проверяем и отправляем…";
     showFormStatus("pending", "Пароль верный. Фиксируем время завершения и отправляем результат…");
 
-    App.saveFinishRecord(record);
     var delivery = await deliverResult(record);
     record.delivery = delivery;
-    App.saveFinishRecord(record);
 
     submitting = false;
     submitButton.disabled = false;
     submitButton.textContent = "Завершить квест";
-    renderCompletion(record, true);
+    renderCompletion(record);
   }
 
   async function deliverResult(record) {
@@ -156,7 +119,6 @@
       };
     }
 
-    var collected = App.collectedElements();
     var payload = {
       submissionId: record.submissionId,
       quest: "Код Независимости — 35",
@@ -166,10 +128,6 @@
       password: App.FINAL_PASSWORD,
       completedAt: record.completedAt,
       completedAtLocal: record.completedAtLocal,
-      stationsCompleted: collected.length,
-      collected: collected.map(function (item) {
-        return item.number + ":" + item.secret;
-      }),
       pageUrl: window.location.href
     };
 
@@ -224,7 +182,7 @@
     }
   }
 
-  function renderCompletion(record, shouldScroll) {
+  function renderCompletion(record) {
     if (!finishView || !formSection) return;
     formSection.hidden = true;
     finishView.hidden = false;
@@ -274,12 +232,12 @@
     if (sent) {
       deliveryText.textContent = "Google Apps Script подтвердил запись результата. Время завершения зафиксировано.";
     } else if (notConfigured) {
-      deliveryText.textContent = "Пароль верный, но результат не отправлен организаторам: адрес отправки не настроен. Данные сохранены только на этом устройстве. Организатору нужно указать URL Google Apps Script в config/config.js.";
+      deliveryText.textContent = "Пароль верный, но результат не отправлен организаторам: адрес отправки не настроен. Данные не сохраняются на устройстве — при необходимости повторите прохождение финала.";
     } else if (delivery.status === "pending") {
       deliveryText.textContent = "Пароль верный. Отправка результата ещё не завершена — нажмите кнопку ниже, чтобы повторить.";
     } else {
       deliveryText.textContent = (delivery.error || "Не удалось получить подтверждение отправки.") +
-        " Результат сохранён на этом устройстве. Проверьте интернет и попробуйте снова — повторная отправка не создаст дубль.";
+        " Проверьте интернет и попробуйте снова — повторная отправка не создаст дубль.";
     }
     deliveryBox.appendChild(deliveryTitle);
     deliveryBox.appendChild(deliveryText);
@@ -289,11 +247,6 @@
     addSummaryRow(details, "Класс", record.grade);
     addSummaryRow(details, "Участники", record.members);
     addSummaryRow(details, "Пароль", "Қазақстан35");
-    addSummaryRow(
-      details,
-      "Собрано станций",
-      String(App.collectedElements().length) + " из " + String(App.TOTAL_STATIONS)
-    );
     addSummaryRow(
       details,
       "ID результата",
@@ -313,8 +266,7 @@
         deliveryText.textContent = "Не закрывайте страницу.";
         deliverResult(record).then(function (result) {
           record.delivery = result;
-          App.saveFinishRecord(record);
-          renderCompletion(record, true);
+          renderCompletion(record);
         });
       });
       actions.appendChild(retry);
@@ -330,20 +282,17 @@
     finishView.appendChild(App.createElement(
       "p",
       "finish-note",
-      "Прогресс и результат хранятся в localStorage этого браузера. Это удобно для прохождения, но не защищает данные от изменения на устройстве."
+      "Страница не сохраняет данные на устройстве. При повторном открытии финала форму можно заполнить заново."
     ));
     finishView.setAttribute("tabindex", "-1");
     finishView.focus({ preventScroll: true });
-    App.updateShell();
 
-    if (shouldScroll) {
-      window.setTimeout(function () {
-        finishView.scrollIntoView({
-          behavior: reducedMotion() ? "auto" : "smooth",
-          block: "start"
-        });
-      }, 80);
-    }
+    window.setTimeout(function () {
+      finishView.scrollIntoView({
+        behavior: reducedMotion() ? "auto" : "smooth",
+        block: "start"
+      });
+    }, 80);
   }
 
   function reducedMotion() {
