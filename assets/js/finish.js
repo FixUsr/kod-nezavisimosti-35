@@ -49,19 +49,28 @@
     if (!collectedChips) return;
     collectedChips.innerHTML = "";
     var progress = App.getProgress();
-    App.getStations().forEach(function (station) {
-      var complete = Boolean(progress.completed[station.slug]);
-      var chip = App.createElement("span", "finish-chip" + (complete ? " is-unlocked" : ""));
-      chip.textContent = complete ? station.secret : "?";
-      chip.setAttribute("title", station.title + (complete ? " — элемент получен" : " — станция не пройдена"));
-      collectedChips.appendChild(chip);
+    var byNumber = {};
+    Object.keys(progress.completed).forEach(function (slug) {
+      var record = progress.completed[slug];
+      byNumber[record.number] = record;
     });
-    var count = App.createElement(
+    for (var number = 1; number <= App.TOTAL_STATIONS; number += 1) {
+      var record = byNumber[number];
+      var chip = App.createElement("span", "finish-chip" + (record ? " is-unlocked" : ""));
+      chip.textContent = record ? record.secret : "?";
+      chip.setAttribute(
+        "title",
+        record
+          ? "Станция " + number + " · " + record.title + " — элемент получен"
+          : "Станция " + number + " — ещё не пройдена"
+      );
+      collectedChips.appendChild(chip);
+    }
+    collectedChips.appendChild(App.createElement(
       "span",
       "finish-collected-count",
-      "Собрано " + App.completedCount() + " из " + App.getStations().length
-    );
-    collectedChips.appendChild(count);
+      "Собрано " + App.completedCount() + " из " + App.TOTAL_STATIONS
+    ));
   }
 
   async function handleSubmit(event) {
@@ -283,7 +292,7 @@
     addSummaryRow(
       details,
       "Собрано станций",
-      String(App.collectedElements().length) + " из " + String(App.getStations().length)
+      String(App.collectedElements().length) + " из " + String(App.TOTAL_STATIONS)
     );
     addSummaryRow(
       details,
@@ -292,10 +301,6 @@
     );
 
     var actions = App.createElement("div", "finish-actions");
-    var homeLink = App.createElement("a", "button button-secondary", "На карту квеста");
-    homeLink.href = App.linkTo("index.html");
-    actions.appendChild(homeLink);
-
     var endpointConfigured = String(App.getConfig().googleAppsScriptUrl || "").trim() !== "";
     if (!sent && (!notConfigured || endpointConfigured)) {
       var retry = App.createElement("button", "button button-primary", "Повторить отправку");
@@ -321,7 +326,7 @@
     finishView.appendChild(timeCard);
     finishView.appendChild(deliveryBox);
     finishView.appendChild(details);
-    finishView.appendChild(actions);
+    if (actions.childNodes.length) finishView.appendChild(actions);
     finishView.appendChild(App.createElement(
       "p",
       "finish-note",

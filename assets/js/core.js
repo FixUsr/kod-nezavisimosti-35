@@ -1,33 +1,25 @@
 /*
  * Общая логика проекта «Код Независимости — 35».
- * Без фреймворков и внешних зависимостей.
+ * Страницы станций не связаны ссылками: каждая открывается только
+ * по своему QR-коду. Здесь хранится прогресс и общие утилиты.
  */
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "kod-nezavisimosti-35:progress:v1";
+  var STORAGE_KEY = "kod-nezavisimosti-35:progress:v2";
   var FINAL_PASSWORD = "Қазақстан35";
+  var TOTAL_STATIONS = 10;
   var MEMORY_STORAGE = null;
   var memoryOnly = false;
 
   var DEFAULT_CONFIG = {
     siteUrl: "",
     googleAppsScriptUrl: "",
-    station7AudioPath: "assets/audio/station-7-placeholder.mp3"
+    station7AudioPath: "assets/audio/station-7-adai.mp3"
   };
 
   function getConfig() {
     return Object.assign({}, DEFAULT_CONFIG, window.QUEST_CONFIG || {});
-  }
-
-  function getStations() {
-    return Array.isArray(window.QUEST_STATIONS) ? window.QUEST_STATIONS : [];
-  }
-
-  function getStation(slug) {
-    return getStations().find(function (station) {
-      return station.slug === slug;
-    }) || null;
   }
 
   function siteRoot() {
@@ -43,13 +35,9 @@
     return new URL(path.replace(/^\.\//, ""), siteRoot()).href;
   }
 
-  function linkTo(path) {
-    return new URL(path, siteRoot()).href;
-  }
-
   function emptyProgress() {
     return {
-      version: 1,
+      version: 2,
       completed: {},
       stationState: {},
       finish: null,
@@ -59,8 +47,7 @@
 
   function readRaw() {
     try {
-      var raw = window.localStorage.getItem(STORAGE_KEY);
-      return raw || null;
+      return window.localStorage.getItem(STORAGE_KEY) || null;
     } catch (error) {
       memoryOnly = true;
       return MEMORY_STORAGE;
@@ -82,20 +69,17 @@
     var progress = emptyProgress();
     if (!value || typeof value !== "object") return progress;
 
-    var stations = getStations();
-    var known = {};
-    stations.forEach(function (station) {
-      known[station.slug] = station;
-    });
-
     if (value.completed && typeof value.completed === "object") {
       Object.keys(value.completed).forEach(function (slug) {
-        var station = known[slug];
         var record = value.completed[slug];
-        if (!station || !record || typeof record !== "object") return;
+        if (!record || typeof record !== "object") return;
+        var number = Number(record.number);
+        if (!Number.isInteger(number) || number < 1 || number > TOTAL_STATIONS) return;
+        if (typeof record.secret !== "string" || !record.secret) return;
         progress.completed[slug] = {
-          // Секрет всегда берём из данных квеста, а не из изменяемого хранилища.
-          secret: station.secret,
+          number: number,
+          secret: record.secret,
+          title: typeof record.title === "string" ? record.title : "Станция " + number,
           completedAt: typeof record.completedAt === "string"
             ? record.completedAt
             : new Date().toISOString()
@@ -106,7 +90,7 @@
     if (value.stationState && typeof value.stationState === "object") {
       Object.keys(value.stationState).forEach(function (slug) {
         var state = value.stationState[slug];
-        if (!known[slug] || !state || typeof state !== "object") return;
+        if (!state || typeof state !== "object") return;
         var current = Number.isInteger(state.current) ? state.current : 0;
         var correct = Number.isInteger(state.correct) ? state.correct : 0;
         progress.stationState[slug] = {
@@ -141,16 +125,16 @@
     return writeRaw(JSON.stringify(progress));
   }
 
-  function completeStation(slug) {
-    var station = getStation(slug);
-    if (!station) return getProgress();
-
+  function completeStation(station) {
+    if (!station || !station.slug) return getProgress();
     var progress = getProgress();
-    progress.completed[slug] = {
+    progress.completed[station.slug] = {
+      number: station.number,
       secret: station.secret,
+      title: station.title,
       completedAt: new Date().toISOString()
     };
-    progress.stationState[slug] = { current: 5, correct: 5 };
+    progress.stationState[station.slug] = { current: 5, correct: 5 };
     saveProgress(progress);
     return progress;
   }
@@ -174,16 +158,11 @@
 
   function collectedElements() {
     var progress = getProgress();
-    return getStations()
-      .filter(function (station) { return Boolean(progress.completed[station.slug]); })
-      .map(function (station) {
-        return {
-          slug: station.slug,
-          number: station.number,
-          secret: station.secret,
-          title: station.title
-        };
-      });
+    return Object.keys(progress.completed)
+      .map(function (slug) {
+        return Object.assign({ slug: slug }, progress.completed[slug]);
+      })
+      .sort(function (a, b) { return a.number - b.number; });
   }
 
   function saveFinishRecord(record) {
@@ -259,7 +238,7 @@
       node.textContent = String(count);
     });
     document.querySelectorAll("[data-progress-aria]").forEach(function (node) {
-      node.setAttribute("aria-label", "Пройдено станций: " + count + " из " + getStations().length);
+      node.setAttribute("aria-label", "Пройдено станций: " + count + " из " + TOTAL_STATIONS);
     });
     document.querySelectorAll("[data-current-year]").forEach(function (node) {
       node.textContent = String(new Date().getFullYear());
@@ -277,13 +256,11 @@
 
   window.QuestApp = {
     FINAL_PASSWORD: FINAL_PASSWORD,
+    TOTAL_STATIONS: TOTAL_STATIONS,
     STORAGE_KEY: STORAGE_KEY,
     getConfig: getConfig,
-    getStations: getStations,
-    getStation: getStation,
     siteRoot: siteRoot,
     resolveAsset: resolveAsset,
-    linkTo: linkTo,
     getProgress: getProgress,
     saveProgress: saveProgress,
     completeStation: completeStation,

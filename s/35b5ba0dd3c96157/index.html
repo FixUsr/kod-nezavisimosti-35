@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Станция 7 цифрового квеста «Код Независимости — 35».">
+  <meta name="theme-color" content="#063a5b">
+  <title>Станция 7 · Мелодия степи — Код Независимости 35</title>
+  <link rel="icon" href="../../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body class="page page-station" data-page="station" data-station="station-7" data-root="../../">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand" aria-label="Код Независимости — 35">
+        <span class="brand-mark" aria-hidden="true">35</span>
+        <span class="brand-text">
+          <strong>Код Независимости</strong>
+          <span>Станция 7 из 10</span>
+        </span>
+      </div>
+      <div class="header-progress" data-progress-aria aria-label="Пройдено станций">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="label">Пройдено</span>
+        <span><span class="count" data-progress-count>0</span> / 10</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="station-hero">
+      <div class="container">
+        <div class="station-heading">
+          <div>
+            <div class="station-kicker">
+              <span class="station-pill">Станция <span data-station-number>7</span></span>
+              <span data-station-location>Локация: Музыкальный кабинет или актовый зал</span>
+            </div>
+            <h1 data-station-title>Мелодия степи</h1>
+            <p class="station-intro" data-station-intro>Загрузка описания станции…</p>
+            <div class="station-meta">
+              <span class="meta-chip"><span class="dot"></span><span data-station-theme>Тема станции</span></span>
+              <span class="meta-chip">5 вопросов</span>
+              <span class="meta-chip" data-secret-locked hidden>Элемент скрыт до прохождения</span>
+            </div>
+          </div>
+          <div class="station-seal" data-station-seal aria-hidden="true">7</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="station-main">
+      <div class="container container-narrow">
+        <div class="audio-card" id="audio-card" hidden>
+          <div>
+            <p class="audio-heading">Послушайте кюй <span class="audio-badge">Кюй «Адай»</span></p>
+            <p class="audio-or-note">Инструментальная версия кюя «Адай». Включите звук и послушайте перед ответами.</p>
+          </div>
+          <audio id="quest-audio" controls preload="metadata" playsinline aria-label="Кюй Адай, инструментальная версия"></audio>
+          <div class="audio-meta">
+            <span>Кюй «Адай»</span>
+            <span>Инструментальная версия</span>
+          </div>
+          <p class="audio-status" id="audio-status" hidden></p>
+        </div>
+        <div class="quiz-card" id="quiz-panel">
+          <p class="quiz-counter">Загрузка вопросов…</p>
+        </div>
+        <div class="success-panel" id="success-panel" hidden></div>
+        <p class="storage-note" data-storage-warning hidden>Браузер не разрешает сохранение прогресса. В этом режиме пройденные станции могут не сохраниться после перезагрузки.</p>
+        <noscript>
+          <div class="form-status is-error">Для прохождения станции нужен JavaScript. Включите его в настройках браузера и обновите страницу.</div>
+        </noscript>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark" aria-hidden="true">35</span>
+        Код Независимости
+      </div>
+      <p class="footer-note">Следующая станция открывается только по QR-коду на локации.</p>
+    </div>
+  </footer>
+
+  <script type="application/json" id="station-data">
+{
+  "slug": "station-7",
+  "number": 7,
+  "title": "Мелодия степи",
+  "location": "Музыкальный кабинет или актовый зал",
+  "theme": "Домбра и казахская музыка",
+  "secret": "Т",
+  "intro": "Домбра — голос казахской степи, способный рассказать о радости, тревоге и свободе без единого слова. В плеере звучит кюй «Адай» в инструментальной версии. Вопросы посвящены домбре и казахской музыкальной традиции.",
+  "questions": [
+    {
+      "question": "Сколько струн у традиционной казахской домбры?",
+      "options": [
+        "Три",
+        "Четыре",
+        "Две",
+        "Пять"
+      ],
+      "correct": 2
+    },
+    {
+      "question": "Как называется инструментальная пьеса для домбры?",
+      "options": [
+        "Күй",
+        "Айтыс",
+        "Жыр",
+        "Толғау"
+      ],
+      "correct": 0
+    },
+    {
+      "question": "Кто является автором кюя «Адай»?",
+      "options": [
+        "Мукан Тулебаев",
+        "Шамши Калдаяков",
+        "Нургиса Тлендиев",
+        "Курмангазы Сагырбайулы"
+      ],
+      "correct": 3
+    },
+    {
+      "question": "Какой казахский струнный инструмент играют смычком?",
+      "options": [
+        "Домбра",
+        "Кобыз",
+        "Сазсырнай",
+        "Дауылпаз"
+      ],
+      "correct": 1
+    },
+    {
+      "question": "Какой материал традиционно используют для корпуса домбры?",
+      "options": [
+        "Дерево",
+        "Металл",
+        "Стекло",
+        "Кость"
+      ],
+      "correct": 0
+    }
+  ],
+  "hint": {
+    "text": "Где изучают законы природы, силу притяжения и движение планет, — оттуда начинается дорога к звёздам.",
+    "nextLocation": "Кабинет физики",
+    "nextLabel": "Станция 8 · Дорога к звёздам",
+    "nextSlug": "station-8"
+  }
+}
+  </script>
+  <script src="../../config/config.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/station.js"></script>
+</body>
+</html>

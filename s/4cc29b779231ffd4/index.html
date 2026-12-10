@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Станция 8 цифрового квеста «Код Независимости — 35».">
+  <meta name="theme-color" content="#063a5b">
+  <title>Станция 8 · Дорога к звёздам — Код Независимости 35</title>
+  <link rel="icon" href="../../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body class="page page-station" data-page="station" data-station="station-8" data-root="../../">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand" aria-label="Код Независимости — 35">
+        <span class="brand-mark" aria-hidden="true">35</span>
+        <span class="brand-text">
+          <strong>Код Независимости</strong>
+          <span>Станция 8 из 10</span>
+        </span>
+      </div>
+      <div class="header-progress" data-progress-aria aria-label="Пройдено станций">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="label">Пройдено</span>
+        <span><span class="count" data-progress-count>0</span> / 10</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="station-hero">
+      <div class="container">
+        <div class="station-heading">
+          <div>
+            <div class="station-kicker">
+              <span class="station-pill">Станция <span data-station-number>8</span></span>
+              <span data-station-location>Локация: Кабинет физики</span>
+            </div>
+            <h1 data-station-title>Дорога к звёздам</h1>
+            <p class="station-intro" data-station-intro>Загрузка описания станции…</p>
+            <div class="station-meta">
+              <span class="meta-chip"><span class="dot"></span><span data-station-theme>Тема станции</span></span>
+              <span class="meta-chip">5 вопросов</span>
+              <span class="meta-chip" data-secret-locked hidden>Элемент скрыт до прохождения</span>
+            </div>
+          </div>
+          <div class="station-seal" data-station-seal aria-hidden="true">8</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="station-main">
+      <div class="container container-narrow">
+        <div class="quiz-card" id="quiz-panel">
+          <p class="quiz-counter">Загрузка вопросов…</p>
+        </div>
+        <div class="success-panel" id="success-panel" hidden></div>
+        <p class="storage-note" data-storage-warning hidden>Браузер не разрешает сохранение прогресса. В этом режиме пройденные станции могут не сохраниться после перезагрузки.</p>
+        <noscript>
+          <div class="form-status is-error">Для прохождения станции нужен JavaScript. Включите его в настройках браузера и обновите страницу.</div>
+        </noscript>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark" aria-hidden="true">35</span>
+        Код Независимости
+      </div>
+      <p class="footer-note">Следующая станция открывается только по QR-коду на локации.</p>
+    </div>
+  </footer>
+
+  <script type="application/json" id="station-data">
+{
+  "slug": "station-8",
+  "number": 8,
+  "title": "Дорога к звёздам",
+  "location": "Кабинет физики",
+  "theme": "Байконур и казахстанские космонавты",
+  "secret": "А",
+  "intro": "Байконур — первый космодром планеты и место, откуда человечество сделало шаг к звёздам. Здесь начиналась эра космоса, и здесь Казахстан навсегда вписал своё имя в мировую историю.",
+  "questions": [
+    {
+      "question": "Где находится космодром Байконур?",
+      "options": [
+        "В Карагандинской области",
+        "В Кызылординской области Казахстана",
+        "В Актюбинской области",
+        "В России, под Москвой"
+      ],
+      "correct": 1
+    },
+    {
+      "question": "Кто первым совершил полёт в космос с Байконура в 1961 году?",
+      "options": [
+        "Сергей Королёв",
+        "Алексей Леонов",
+        "Валентина Терешкова",
+        "Юрий Гагарин"
+      ],
+      "correct": 3
+    },
+    {
+      "question": "Кто стал первым космонавтом-казахом?",
+      "options": [
+        "Токтар Аубакиров",
+        "Талгат Мусабаев",
+        "Айдын Аимбетов",
+        "Юрий Гагарин"
+      ],
+      "correct": 0
+    },
+    {
+      "question": "Как назывался первый искусственный спутник Земли, запущенный с Байконура в 1957 году?",
+      "options": [
+        "Восток-1",
+        "Союз-1",
+        "Спутник-1",
+        "Буран"
+      ],
+      "correct": 2
+    },
+    {
+      "question": "До какого года Россия арендует космодром Байконур у Казахстана?",
+      "options": [
+        "До 2025 года",
+        "До 2050 года",
+        "До 2100 года",
+        "Бессрочно"
+      ],
+      "correct": 1
+    }
+  ],
+  "hint": {
+    "text": "Спуститесь туда, где всех встречает главный вход, кипит жизнь и бьётся сердце школы.",
+    "nextLocation": "Фойе",
+    "nextLabel": "Станция 9 · Сердце страны",
+    "nextSlug": "station-9"
+  }
+}
+  </script>
+  <script src="../../config/config.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/station.js"></script>
+</body>
+</html>

@@ -227,10 +227,6 @@ button {
   text-decoration: none;
 }
 
-.brand:hover {
-  color: var(--navy);
-}
-
 .brand-mark {
   display: grid;
   flex: 0 0 auto;
@@ -288,10 +284,8 @@ button {
   transition: border-color 160ms ease, background 160ms ease;
 }
 
-.header-progress:hover {
-  border-color: var(--sky-300);
-  background: var(--sky-50);
-  color: var(--sky-900);
+.header-progress {
+  cursor: default;
 }
 
 .header-progress svg {
@@ -1499,8 +1493,15 @@ button {
 }
 
 .qr-step-note {
-  color: var(--muted);
-  font-size: 0.75rem;
+  margin: 16px 0 0;
+  padding: 12px 15px;
+  border: 1px solid rgba(0, 168, 200, 0.2);
+  border-radius: var(--radius-sm);
+  background: var(--sky-50);
+  color: var(--sky-800);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .progress-caption {
@@ -1933,10 +1934,6 @@ button {
   color: var(--sky-800);
   font-weight: 800;
   text-decoration: none;
-}
-
-.footer-brand:hover {
-  color: var(--sky-900);
 }
 
 .footer-mark {

@@ -13,3 +13,8 @@ Thumbs.db
 .gh-tools/
 .gh-config/
 .gh-cache/
+
+# Рабочие материалы и локальные QR-коды (не публикуются)
+.work/
+qr-codes/*
+!qr-codes/.gitkeep

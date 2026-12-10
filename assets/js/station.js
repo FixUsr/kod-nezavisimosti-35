@@ -1,18 +1,23 @@
 /*
- * Логика одной станции. Один и тот же файл используется всеми
- * страницами station-1/ … station-10/. Номер станции берётся из
- * атрибута data-station на <body>, а содержимое — из data/stations.js.
+ * Логика одной станции. Каждая страница содержит только свои данные
+ * в JSON-блоке station-data и не знает адресов других станций.
  */
 (function () {
   "use strict";
 
   var App = window.QuestApp;
-  var stationSlug = document.body.getAttribute("data-station");
-  var station = App.getStation(stationSlug);
+  var dataNode = document.getElementById("station-data");
+  var station = null;
   var busy = false;
 
-  if (!station) {
-    showFatalError("Не удалось загрузить данные станции. Обновите страницу или сообщите организатору.");
+  try {
+    station = dataNode ? JSON.parse(dataNode.textContent) : null;
+  } catch (error) {
+    station = null;
+  }
+
+  if (!station || !station.slug) {
+    showFatalError("Не удалось загрузить данные станции. Отсканируйте QR-код ещё раз или сообщите организатору.");
     return;
   }
 
@@ -23,9 +28,7 @@
   var state = App.getProgress().stationState[station.slug] || { current: 0, correct: 0 };
 
   if (state.current >= 5 && !App.isCompleted(station.slug)) {
-    // Все пять ответов уже были получены, но сохранение завершения
-    // прервалось. Завершаем станцию, чтобы не заставлять проходить заново.
-    App.completeStation(station.slug);
+    App.completeStation(station);
   }
 
   fillStationHeader();
@@ -41,7 +44,6 @@
     document.title = "Станция " + station.number + " · " + station.title + " — Код Независимости 35";
     setText("[data-station-number]", String(station.number).padStart(2, "0"));
     setText("[data-station-title]", station.title);
-    setText("[data-station-location]", station.location);
     setText("[data-station-theme]", station.theme);
     setText("[data-station-intro]", station.intro);
     var seal = document.querySelector("[data-station-seal]");
@@ -63,9 +65,8 @@
 
     audioCard.hidden = false;
     var audio = document.getElementById("quest-audio");
-    var sourceLink = document.getElementById("audio-source-link");
     var audioStatus = document.getElementById("audio-status");
-    var audioPath = config.station7AudioPath || "assets/audio/station-7-placeholder.mp3";
+    var audioPath = config.station7AudioPath || "assets/audio/station-7-adai.mp3";
     var audioUrl = App.resolveAsset(audioPath);
 
     if (audio) {
@@ -78,13 +79,10 @@
       });
       audio.addEventListener("play", function () {
         if (audioStatus) {
-          audioStatus.textContent = "Играет временный тестовый звук. Это не настоящий кюй.";
+          audioStatus.textContent = "Играет кюй «Адай» в инструментальной версии.";
           audioStatus.hidden = false;
         }
       });
-    }
-    if (sourceLink) {
-      sourceLink.href = audioUrl;
     }
   }
 
@@ -123,6 +121,11 @@
     options.setAttribute("role", "group");
     options.setAttribute("aria-labelledby", "question-title");
 
+    var feedback = App.createElement("p", "quiz-feedback");
+    feedback.id = "quiz-feedback";
+    feedback.setAttribute("aria-live", "polite");
+    options.setAttribute("aria-describedby", "quiz-feedback");
+
     var letters = ["А", "Б", "В", "Г"];
     question.options.forEach(function (optionText, optionIndex) {
       var button = App.createElement("button", "answer-option");
@@ -139,14 +142,12 @@
       options.appendChild(button);
     });
 
-    var feedback = App.createElement("p", "quiz-feedback");
-    feedback.id = "quiz-feedback";
-    feedback.setAttribute("aria-live", "polite");
-    options.setAttribute("aria-describedby", "quiz-feedback");
-
     var footer = App.createElement("div", "quiz-footer");
-    var tip = App.createElement("p", "quiz-tip", "Ошибиться можно — попробуйте снова. Правильный ответ не подсвечивается.");
-    footer.appendChild(tip);
+    footer.appendChild(App.createElement(
+      "p",
+      "quiz-tip",
+      "Ошибиться можно — попробуйте снова. Правильный ответ не подсвечивается."
+    ));
 
     quizPanel.appendChild(head);
     quizPanel.appendChild(heading);
@@ -160,7 +161,6 @@
 
     var firstOption = options.querySelector(".answer-option");
     if (firstOption && index > 0) {
-      // Не перехватываем фокус при первой загрузке, но помогаем после перехода.
       firstOption.focus({ preventScroll: true });
     }
     if (shouldScroll) {
@@ -208,7 +208,7 @@
 
     window.setTimeout(function () {
       if (nextIndex >= station.questions.length) {
-        App.completeStation(station.slug);
+        App.completeStation(station);
         renderSuccess(false);
       } else {
         renderQuestion(nextIndex, true);
@@ -224,9 +224,8 @@
     successPanel.innerHTML = "";
     successPanel.classList.add("is-visible");
 
-    var progress = App.getProgress();
     var count = App.completedCount();
-    var total = App.getStations().length;
+    var total = App.TOTAL_STATIONS;
     var allDone = count >= total;
 
     var badge = App.createElement(
@@ -246,13 +245,12 @@
     var token = App.createElement("div", "secret-token", station.secret);
     token.setAttribute("aria-label", "Секретный элемент: " + station.secret);
     secretCard.appendChild(token);
-    var secretCaption = App.createElement(
+    secretCard.appendChild(App.createElement(
       "p",
       "secret-caption",
       "Станция " + station.number + " · " + station.title
-    );
-    secretCard.appendChild(secretCaption);
-    var completedRecord = progress.completed[station.slug];
+    ));
+    var completedRecord = App.getProgress().completed[station.slug];
     if (completedRecord && completedRecord.completedAt) {
       secretCard.appendChild(App.createElement(
         "p",
@@ -277,40 +275,38 @@
       "p",
       "collected-line",
       allDone
-        ? "Все " + total + " элементов собраны. Пора вводить финальный пароль!"
+        ? "Все " + total + " элементов собраны. Финал открывается по отдельному QR-коду."
         : "Собрано элементов: " + count + " из " + total + ". Продолжайте путь по подсказке."
     );
 
-    var actions = App.createElement("div", "success-actions");
-    var homeLink = App.createElement("a", "button button-secondary", "На карту квеста");
-    homeLink.href = App.linkTo("index.html");
-    actions.appendChild(homeLink);
-
-    if (allDone || station.slug === "station-10") {
-      var finishLink = App.createElement("a", "button button-primary", "Перейти к финалу");
-      finishLink.href = App.linkTo("finish/index.html");
-      actions.appendChild(finishLink);
-    } else {
-      var qrNote = App.createElement("span", "qr-step-note", "Следующая станция — по QR-коду на локации");
-      actions.appendChild(qrNote);
-    }
+    var nextStep = App.createElement(
+      "p",
+      "qr-step-note",
+      station.number === 10
+        ? "Не ищите ссылку на финал: его страница открывается только отдельным QR-кодом."
+        : "Перейти дальше по ссылке нельзя: следующая страница открывается только QR-кодом на локации."
+    );
 
     var elementCount = App.createElement("p", "progress-caption");
     elementCount.appendChild(document.createTextNode("В вашей копилке: "));
     var dots = App.createElement("span", "mini-progress");
-    App.getStations().forEach(function (item) {
+    var progress = App.getProgress();
+    for (var i = 1; i <= total; i += 1) {
       var dot = App.createElement("span", "mini-dot");
-      if (progress.completed[item.slug]) dot.classList.add("is-done");
-      dot.setAttribute("title", item.title);
+      var found = Object.keys(progress.completed).some(function (slug) {
+        return progress.completed[slug].number === i;
+      });
+      if (found) dot.classList.add("is-done");
+      dot.setAttribute("title", "Станция " + i);
       dots.appendChild(dot);
-    });
+    }
     elementCount.appendChild(dots);
 
     successPanel.appendChild(badge);
     successPanel.appendChild(title);
     successPanel.appendChild(secretGrid);
     successPanel.appendChild(collectedLine);
-    successPanel.appendChild(actions);
+    successPanel.appendChild(nextStep);
     successPanel.appendChild(elementCount);
     successPanel.setAttribute("tabindex", "-1");
     successPanel.focus({ preventScroll: true });
@@ -340,8 +336,5 @@
     panel.innerHTML = "";
     panel.appendChild(App.createElement("h2", "question-title", "Что-то пошло не так"));
     panel.appendChild(App.createElement("p", "fatal-message", message));
-    var link = App.createElement("a", "button button-primary", "Вернуться на главную");
-    link.href = "../index.html";
-    panel.appendChild(link);
   }
 })();

@@ -32,10 +32,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp -R index.html station-* finish assets config data .nojekyll _site/
-          if [ -d qr-codes ] && [ "$(ls -A qr-codes)" ]; then
-            cp -R qr-codes _site/
-          fi
+          cp -R s f assets config 404.html robots.txt .nojekyll _site/
           if [ -f CNAME ]; then
             cp CNAME _site/
           fi

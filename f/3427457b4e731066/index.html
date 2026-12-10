@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Финальная страница квеста «Код Независимости — 35».">
+  <meta name="theme-color" content="#063a5b">
+  <title>Финал · Код Независимости 35</title>
+  <link rel="icon" href="../../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body class="page page-finish" data-page="finish" data-root="../../">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand" aria-label="Код Независимости — 35">
+        <span class="brand-mark" aria-hidden="true">35</span>
+        <span class="brand-text">
+          <strong>Код Независимости</strong>
+          <span>Финальная страница</span>
+        </span>
+      </div>
+      <div class="header-progress" data-progress-aria aria-label="Пройдено станций">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="label">Пройдено</span>
+        <span><span class="count" data-progress-count>0</span> / 10</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="finish-hero">
+      <div class="container">
+        <p class="eyebrow">Финал · 10 станций позади</p>
+        <h1>Остался последний код</h1>
+        <p class="finish-lede">
+          Соберите секретные элементы станций в правильном порядке, введите
+          финальный пароль и заполните данные команды. Время завершения
+          зафиксируется автоматически.
+        </p>
+        <div class="finish-collected" id="finish-collected" aria-label="Собранные элементы"></div>
+      </div>
+    </section>
+
+    <section class="finish-main">
+      <div class="container container-narrow">
+        <div id="finish-form-section">
+          <div class="finish-form-card">
+            <h2 class="form-heading">Данные команды</h2>
+            <p class="form-subheading">Все поля обязательны. Название команды, класс и имена участников увидит организатор.</p>
+
+            <form id="finish-form">
+              <div class="field">
+                <label for="finish-password">Финальный пароль</label>
+                <div class="password-wrap">
+                  <input
+                    id="finish-password"
+                    name="password"
+                    type="password"
+                    required
+                    autocomplete="off"
+                    autocapitalize="none"
+                    autocorrect="off"
+                    spellcheck="false"
+                    maxlength="40"
+                    placeholder="Введите собранный код"
+                    aria-describedby="password-help"
+                  >
+                  <button class="password-toggle" type="button" id="toggle-password" aria-label="Показать пароль">Показать</button>
+                </div>
+                <span class="field-hint" id="password-help">Девять букв и число. Важны казахские буквы и регистр.</span>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="team-name">Название команды</label>
+                  <input id="team-name" name="team" type="text" required maxlength="80" autocomplete="off" placeholder="Например, «Сарыарқа»">
+                </div>
+                <div class="field">
+                  <label for="team-grade">Класс</label>
+                  <input id="team-grade" name="grade" type="text" required maxlength="40" autocomplete="off" placeholder="Например, 9 «А»">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="team-members">Имена участников</label>
+                <textarea id="team-members" name="members" required maxlength="500" autocomplete="off" placeholder="До 3 человек, через запятую"></textarea>
+                <span class="field-hint">Укажите имена участников команды (до 3 человек).</span>
+              </div>
+
+              <div class="form-status" id="form-status" role="status" aria-live="polite" hidden></div>
+
+              <button class="button button-primary button-wide form-submit" type="submit" id="submit-result">Завершить квест</button>
+              <p class="form-privacy">
+                Если организаторы подключили Google Apps Script, данные команды и время завершения
+                будут отправлены в таблицу. Если адрес не настроен, сайт сообщит об этом и сохранит
+                результат только на этом устройстве.
+              </p>
+            </form>
+          </div>
+        </div>
+
+        <div class="finish-view" id="finish-view" hidden></div>
+
+        <p class="storage-note" data-storage-warning hidden>Браузер не разрешает сохранение прогресса. Результат может не сохраниться после перезагрузки страницы.</p>
+        <noscript>
+          <div class="form-status is-error">Для проверки пароля и отправки результата нужен JavaScript. Включите его в настройках браузера.</div>
+        </noscript>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark" aria-hidden="true">35</span>
+        Код Независимости
+      </div>
+      <p class="footer-note">Финальная страница доступна только по отдельному QR-коду.</p>
+    </div>
+  </footer>
+
+  <script src="../../config/config.js"></script>
+  <script src="../../assets/js/core.js"></script>
+  <script src="../../assets/js/finish.js"></script>
+</body>
+</html>
