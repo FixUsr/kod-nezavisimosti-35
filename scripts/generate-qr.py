@@ -217,8 +217,11 @@ def load_station_pages(project_root: Path) -> list[dict]:
         for field in ("number", "slug", "title", "location", "secret", "questions"):
             if field not in station:
                 raise QrGenerationError(f"В {page} отсутствует поле {field!r}.")
-        if not isinstance(station["questions"], list) or len(station["questions"]) != 5:
-            raise QrGenerationError(f"В {page} должно быть ровно 5 вопросов.")
+        expected_questions = 1 if station.get("number") == 7 else 5
+        if not isinstance(station["questions"], list) or len(station["questions"]) != expected_questions:
+            raise QrGenerationError(
+                f"В {page} должно быть ровно {expected_questions} вопрос(а) для станции {station.get('number')}."
+            )
 
         station["_route"] = route
         station["_page"] = str(page.relative_to(project_root))
