@@ -45,7 +45,7 @@
             <p class="station-intro" data-station-intro>Загрузка описания станции…</p>
             <div class="station-meta">
               <span class="meta-chip"><span class="dot"></span><span data-station-theme>Тема станции</span></span>
-              <span class="meta-chip">5 вопросов</span>
+              <span class="meta-chip" data-question-count>5 вопросов</span>
               <span class="meta-chip" data-secret-locked hidden>Элемент скрыт до прохождения</span>
             </div>
           </div>
@@ -73,19 +73,18 @@
         <span class="footer-mark" aria-hidden="true">35</span>
         Код Независимости
       </div>
-      <p class="footer-note">Следующая станция открывается только по QR-коду на локации.</p>
+      <p class="footer-note">Школьный квест · 35 лет Независимости Казахстана</p>
     </div>
   </footer>
 
-  <script type="application/json" id="station-data">
-{
+  <script type="application/json" id="station-data">{
   "slug": "station-2",
   "number": 2,
   "title": "Символы свободы",
   "location": "Кабинет истории",
   "theme": "Символы независимости Казахстана",
   "secret": "А",
-  "intro": "Флаг, герб и гимн — это не просто изображения и слова. Это знаки, в которых страна рассказывает о своей истории, земле и народе. Вспомните, что означают государственные символы Казахстана.",
+  "intro": "Внимание к деталям — ключ к победе. Проверь, насколько хорошо ты знаешь символы Независимости, и получи 2-ю букву.",
   "questions": [
     {
       "question": "Что относится к государственным символам Республики Казахстан?",
@@ -139,13 +138,9 @@
     }
   ],
   "hint": {
-    "text": "Где звенит свисток, раздаются шаги по паркету и мяч летит в кольцо, — там следующий рубеж.",
-    "nextLocation": "Спортивный зал",
-    "nextLabel": "Станция 3 · Золото побед",
-    "nextSlug": "station-3"
+    "text": "Отправляйся туда, где рождаются олимпийские чемпионы!"
   }
-}
-  </script>
+}</script>
   <script src="../../config/config.js"></script>
   <script src="../../assets/js/core.js"></script>
   <script src="../../assets/js/station.js"></script>

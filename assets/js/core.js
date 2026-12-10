@@ -15,7 +15,7 @@
   var DEFAULT_CONFIG = {
     siteUrl: "",
     googleAppsScriptUrl: "",
-    station7AudioPath: "assets/audio/station-7-adai.mp3"
+    station7AudioPath: "assets/audio/station-7-kui.mp3"
   };
 
   function getConfig() {

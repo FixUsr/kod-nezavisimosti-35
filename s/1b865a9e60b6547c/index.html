@@ -45,7 +45,7 @@
             <p class="station-intro" data-station-intro>Загрузка описания станции…</p>
             <div class="station-meta">
               <span class="meta-chip"><span class="dot"></span><span data-station-theme>Тема станции</span></span>
-              <span class="meta-chip">5 вопросов</span>
+              <span class="meta-chip" data-question-count>5 вопросов</span>
               <span class="meta-chip" data-secret-locked hidden>Элемент скрыт до прохождения</span>
             </div>
           </div>
@@ -73,19 +73,18 @@
         <span class="footer-mark" aria-hidden="true">35</span>
         Код Независимости
       </div>
-      <p class="footer-note">Следующая станция открывается только по QR-коду на локации.</p>
+      <p class="footer-note">Школьный квест · 35 лет Независимости Казахстана</p>
     </div>
   </footer>
 
-  <script type="application/json" id="station-data">
-{
+  <script type="application/json" id="station-data">{
   "slug": "station-3",
   "number": 3,
   "title": "Золото побед",
   "location": "Спортивный зал",
   "theme": "Спортивные достижения Казахстана",
   "secret": "З",
-  "intro": "Победы казахстанских спортсменов звучат на весь мир: в боксе, борьбе, велоспорте и теннисе. За каждым пьедесталом стоят годы труда, дисциплина и характер.",
+  "intro": "Казахстан гордится своими атлетами. Вспомни громкие победы на мировой арене и забери 3-ю букву.",
   "questions": [
     {
       "question": "Какое прозвище носит казахстанский боксёр Геннадий Головкин?",
@@ -139,13 +138,9 @@
     }
   ],
   "hint": {
-    "text": "Ищите кабинет, где на картах раскинулись степи, горы и озёра, а глобус напоминает о масштабе страны.",
-    "nextLocation": "Кабинет географии",
-    "nextLabel": "Станция 4 · Великая степь",
-    "nextSlug": "station-4"
+    "text": "Нас ждут бескрайние степи и горы: ищи место, где собраны все карты от Каспия до Алтая."
   }
-}
-  </script>
+}</script>
   <script src="../../config/config.js"></script>
   <script src="../../assets/js/core.js"></script>
   <script src="../../assets/js/station.js"></script>

@@ -18,3 +18,6 @@ Thumbs.db
 .work/
 qr-codes/*
 !qr-codes/.gitkeep
+
+# Исходные печатные тексты организатора
+/тексты для печати.docx

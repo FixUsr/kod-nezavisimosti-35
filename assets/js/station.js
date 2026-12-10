@@ -52,6 +52,16 @@
     if (locationChip) locationChip.textContent = "Локация: " + station.location;
     var secretHint = document.querySelector("[data-secret-locked]");
     if (secretHint) secretHint.hidden = false;
+    var questionCount = document.querySelector("[data-question-count]");
+    if (questionCount) {
+      var count = station.questions.length;
+      var word = count % 10 === 1 && count % 100 !== 11
+        ? "вопрос"
+        : (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14)
+          ? "вопроса"
+          : "вопросов");
+      questionCount.textContent = count + " " + word;
+    }
     App.updateShell();
   }
 
@@ -66,7 +76,7 @@
     audioCard.hidden = false;
     var audio = document.getElementById("quest-audio");
     var audioStatus = document.getElementById("audio-status");
-    var audioPath = config.station7AudioPath || "assets/audio/station-7-adai.mp3";
+    var audioPath = config.station7AudioPath || "assets/audio/station-7-kui.mp3";
     var audioUrl = App.resolveAsset(audioPath);
 
     if (audio) {
@@ -79,7 +89,7 @@
       });
       audio.addEventListener("play", function () {
         if (audioStatus) {
-          audioStatus.textContent = "Играет кюй «Адай» в инструментальной версии.";
+          audioStatus.textContent = "Идёт воспроизведение. Название кюя нужно выбрать ниже.";
           audioStatus.hidden = false;
         }
       });
@@ -260,13 +270,8 @@
     }
 
     var hintCard = App.createElement("div", "hint-card");
-    hintCard.appendChild(App.createElement("p", "card-label card-label-gold", "Подсказка · куда дальше"));
+    hintCard.appendChild(App.createElement("p", "card-label card-label-gold", "Куда идти дальше?"));
     hintCard.appendChild(App.createElement("p", "hint-text", station.hint.text));
-    var nextBox = App.createElement("div", "hint-next");
-    nextBox.appendChild(App.createElement("span", "hint-next-label", "Следующая станция"));
-    nextBox.appendChild(App.createElement("strong", "hint-next-location", station.hint.nextLocation));
-    nextBox.appendChild(App.createElement("span", "hint-next-title", station.hint.nextLabel));
-    hintCard.appendChild(nextBox);
 
     secretGrid.appendChild(secretCard);
     secretGrid.appendChild(hintCard);
@@ -277,14 +282,6 @@
       allDone
         ? "Все " + total + " элементов собраны. Финал открывается по отдельному QR-коду."
         : "Собрано элементов: " + count + " из " + total + ". Продолжайте путь по подсказке."
-    );
-
-    var nextStep = App.createElement(
-      "p",
-      "qr-step-note",
-      station.number === 10
-        ? "Не ищите ссылку на финал: его страница открывается только отдельным QR-кодом."
-        : "Перейти дальше по ссылке нельзя: следующая страница открывается только QR-кодом на локации."
     );
 
     var elementCount = App.createElement("p", "progress-caption");
@@ -306,7 +303,6 @@
     successPanel.appendChild(title);
     successPanel.appendChild(secretGrid);
     successPanel.appendChild(collectedLine);
-    successPanel.appendChild(nextStep);
     successPanel.appendChild(elementCount);
     successPanel.setAttribute("tabindex", "-1");
     successPanel.focus({ preventScroll: true });

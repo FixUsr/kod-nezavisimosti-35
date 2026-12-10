@@ -45,7 +45,7 @@
             <p class="station-intro" data-station-intro>Загрузка описания станции…</p>
             <div class="station-meta">
               <span class="meta-chip"><span class="dot"></span><span data-station-theme>Тема станции</span></span>
-              <span class="meta-chip">5 вопросов</span>
+              <span class="meta-chip" data-question-count>5 вопросов</span>
               <span class="meta-chip" data-secret-locked hidden>Элемент скрыт до прохождения</span>
             </div>
           </div>
@@ -73,19 +73,18 @@
         <span class="footer-mark" aria-hidden="true">35</span>
         Код Независимости
       </div>
-      <p class="footer-note">Следующая станция открывается только по QR-коду на локации.</p>
+      <p class="footer-note">Школьный квест · 35 лет Независимости Казахстана</p>
     </div>
   </footer>
 
-  <script type="application/json" id="station-data">
-{
+  <script type="application/json" id="station-data">{
   "slug": "station-1",
   "number": 1,
   "title": "Слово мудрости",
   "location": "Библиотека",
   "theme": "Абай и его наследие",
   "secret": "Қ",
-  "intro": "В тишине библиотеки особенно ясно звучит слово Абая — поэта, мыслителя и просветителя, чьё наследие стало частью духовного кода Казахстана. Проверьте, что вы знаете о великом Абае.",
+  "intro": "Ты на верном пути! Сканируй код, ответь на вопрос о наследии Абая и забери 1-ю букву шифра.",
   "questions": [
     {
       "question": "Кем был Абай Кунанбаев?",
@@ -139,13 +138,9 @@
     }
   ],
   "hint": {
-    "text": "Там, где на стенах застыли эпохи, а карты и даты хранят память прошлого, вас ждёт следующий вопрос.",
-    "nextLocation": "Кабинет истории",
-    "nextLabel": "Станция 2 · Символы свободы",
-    "nextSlug": "station-2"
+    "text": "Ищи следующий код там, где хранится память веков и история нашей страны."
   }
-}
-  </script>
+}</script>
   <script src="../../config/config.js"></script>
   <script src="../../assets/js/core.js"></script>
   <script src="../../assets/js/station.js"></script>

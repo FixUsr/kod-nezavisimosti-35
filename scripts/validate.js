@@ -65,6 +65,32 @@ const expectedStations = [
   ["Точный расчёт", "Кабинет математики", "35"]
 ];
 
+const expectedDescriptions = [
+  "Ты на верном пути! Сканируй код, ответь на вопрос о наследии Абая и забери 1-ю букву шифра.",
+  "Внимание к деталям — ключ к победе. Проверь, насколько хорошо ты знаешь символы Независимости, и получи 2-ю букву.",
+  "Казахстан гордится своими атлетами. Вспомни громкие победы на мировой арене и забери 3-ю букву.",
+  "Сможешь ли ты разгадать тайны природы Казахстана? Сканируй код и получи 4-ю букву.",
+  "Настоящий казахстанец знает традиции своего народа. Пройди испытание и забери 5-ю букву.",
+  "Время технологий и стартапов! Взломай цифровой код и получи 6-ю букву.",
+  "Включи звук на телефоне (или надень наушники). Угадай великий кюй и забери 7-ю букву.",
+  "Казахстан — космическая гавань планеты. Вспомни имена наших героев-космонавтов и получи 8-ю букву.",
+  "Почти у цели! Проверь свою память по истории современной столицы и забери 9-ю букву.",
+  "Последний рывок! Реши задачу про национальную валюту и получи финальное число шифра."
+];
+
+const expectedHints = [
+  "Ищи следующий код там, где хранится память веков и история нашей страны.",
+  "Отправляйся туда, где рождаются олимпийские чемпионы!",
+  "Нас ждут бескрайние степи и горы: ищи место, где собраны все карты от Каспия до Алтая.",
+  "Пора подкрепиться! Иди туда, где всегда пахнет свежими баурсаками.",
+  "Переносимся в будущее: ищи кабинет, где говорят на языке нулей и единиц.",
+  "Прислушайся... Следующая подсказка там, где звучат две струны домбры.",
+  "Поднимаем взгляд вверх: ищи кабинет, откуда ближе всего к звездам и Байконуру.",
+  "Спускайся к главным воротам нашей школы!",
+  "Финишная прямая! Тебя ждет царство цифр и точных расчетов.",
+  "Внимание! Собери все 9 букв и 1 число в единый пароль и введи его на финальном плакате у поста охраны / в актовом зале!"
+];
+
 check(!exists("index.html"), "Главной страницы index.html нет");
 check(!exists("data/stations.js"), "Нет общего файла со всеми станциями");
 check(!exists("assets/js/home.js"), "Нет скрипта главной страницы");
@@ -112,8 +138,9 @@ stations.forEach((station, index) => {
   check(station.title === expected[0], label + ": название «" + expected[0] + "»");
   check(station.location === expected[1], label + ": локация «" + expected[1] + "»");
   check(station.secret === expected[2], label + ": секрет «" + expected[2] + "»");
-  check(typeof station.intro === "string" && station.intro.length > 50, label + ": вступление заполнено");
-  check(Array.isArray(station.questions) && station.questions.length === 5, label + ": ровно 5 вопросов");
+  check(station.intro === expectedDescriptions[index], label + ": описание взято из текстов для печати");
+  const expectedQuestionCount = index === 6 ? 1 : 5;
+  check(Array.isArray(station.questions) && station.questions.length === expectedQuestionCount, label + ": " + expectedQuestionCount + " вопрос(а)");
 
   if (Array.isArray(station.questions)) {
     totalQuestions += station.questions.length;
@@ -131,17 +158,11 @@ stations.forEach((station, index) => {
     });
   }
 
-  check(station.hint && typeof station.hint.text === "string" && station.hint.text.length > 20, label + ": подсказка заполнена");
-  if (index < 9) {
-    check(station.hint.nextSlug === "station-" + (index + 2), label + ": подсказка ведёт к следующей станции");
-    check(station.hint.nextLocation === expectedStations[index + 1][1], label + ": локация следующей станции корректна");
-  } else {
-    check(station.hint.nextSlug === "finish", "Станция 10: подсказка ведёт к финалу");
-    check(station.hint.nextLocation === "Финальная страница", "Станция 10: указана финальная страница");
-  }
+  check(station.hint && station.hint.text === expectedHints[index], label + ": подсказка взята из текстов для печати");
+  check(station.hint && !("nextLocation" in station.hint) && !("nextLabel" in station.hint), label + ": в подсказке нет прямого названия кабинета");
 });
 
-check(totalQuestions === 50, "Всего 50 вопросов");
+check(totalQuestions === 46, "Всего 46 вопросов: 9 станций по 5 и один аудиовопрос на станции 7");
 check(stations.map((station) => station.secret).join("") === "ҚАЗАҚСТАН35", "Секреты образуют ҚАЗАҚСТАН35");
 
 if (finalPages.length === 1) {
@@ -203,7 +224,13 @@ if (exists("config/config.js")) {
         const isMp3 = audio.subarray(0, 3).toString() === "ID3" || (audio[0] === 0xff && (audio[1] & 0xe0) === 0xe0);
         check(isMp3, "Аудио станции 7 — MP3");
       }
-      check(config.station7AudioPath.includes("adai"), "Станция 7 использует аудио кюя «Адай»");
+      check(config.station7AudioPath === "assets/audio/station-7-kui.mp3", "Станция 7 использует нейтральный путь к аудио");
+      check(!config.station7AudioPath.toLowerCase().includes("adai"), "Имя аудиофайла не раскрывает название кюя");
+      if (exists(config.station7AudioPath)) {
+        const audioBytes = fs.readFileSync(path.join(ROOT, config.station7AudioPath));
+        const kuyNeedle = Buffer.from("\u0410\u0434\u0430\u0439", "utf8");
+        check(!audioBytes.includes(kuyNeedle) && !audioBytes.includes(Buffer.from("adai", "utf8")), "Метаданные аудио не раскрывают название кюя");
+      }
     }
   } catch (error) {
     errors.push("Ошибка в config/config.js: " + error.message);
@@ -223,11 +250,29 @@ const coreSource = exists("assets/js/core.js") ? read("assets/js/core.js") : "";
 check(coreSource.includes('FINAL_PASSWORD = "Қазақстан35"'), "Финальный пароль корректен");
 check(coreSource.includes("TOTAL_STATIONS = 10"), "Всего станций — 10");
 
+const kuyTitle = "\u0410\u0434\u0430\u0439";
 const station7 = stations.find((station) => station.number === 7);
 if (station7) {
   const page = read(station7._page);
-  check(page.includes('id="quest-audio"') && page.includes("Адай"), "Станция 7 содержит плеер и кюй «Адай»");
+  check(page.includes('id="quest-audio"'), "Станция 7 содержит аудиоплеер");
+  check(station7.questions.length === 1 && station7.questions[0].question === "Какой кюй вы прослушали?", "Станция 7: один вопрос на узнавание кюя");
+  check(station7.questions[0].options[station7.questions[0].correct] === kuyTitle, "Станция 7: правильный вариант — название кюя");
+  check(page.split(kuyTitle).length - 1 === 1, "Название кюя упоминается только один раз — в варианте ответа");
 }
+const publicTexts = [
+  ...stationPages.map((item) => item.page),
+  ...finalPages.map((item) => item.page),
+  "404.html",
+  "assets/js/core.js",
+  "assets/js/station.js",
+  "assets/js/finish.js",
+  "config/config.js",
+  "README.md"
+];
+check(
+  publicTexts.every((file) => file === station7?._page || !read(file).includes(kuyTitle)),
+  "Название кюя не упоминается в других публичных файлах"
+);
 
 check(exists("scripts/generate-qr.py"), "Генератор QR-кодов существует");
 if (exists("scripts/generate-qr.py")) {

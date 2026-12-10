@@ -45,7 +45,7 @@
             <p class="station-intro" data-station-intro>Загрузка описания станции…</p>
             <div class="station-meta">
               <span class="meta-chip"><span class="dot"></span><span data-station-theme>Тема станции</span></span>
-              <span class="meta-chip">5 вопросов</span>
+              <span class="meta-chip" data-question-count>5 вопросов</span>
               <span class="meta-chip" data-secret-locked hidden>Элемент скрыт до прохождения</span>
             </div>
           </div>
@@ -58,13 +58,13 @@
       <div class="container container-narrow">
         <div class="audio-card" id="audio-card" hidden>
           <div>
-            <p class="audio-heading">Послушайте кюй <span class="audio-badge">Кюй «Адай»</span></p>
-            <p class="audio-or-note">Инструментальная версия кюя «Адай». Включите звук и послушайте перед ответами.</p>
+            <p class="audio-heading">Послушайте кюй <span class="audio-badge">Аудиозапись</span></p>
+            <p class="audio-or-note">Включите звук и прослушайте запись. Название кюя нужно выбрать среди вариантов ответа.</p>
           </div>
-          <audio id="quest-audio" controls preload="metadata" playsinline aria-label="Кюй Адай, инструментальная версия"></audio>
+          <audio id="quest-audio" controls preload="metadata" playsinline aria-label="Аудиозапись кюя для станции 7"></audio>
           <div class="audio-meta">
-            <span>Кюй «Адай»</span>
-            <span>Инструментальная версия</span>
+            <span>Живое исполнение на домбре</span>
+            <span>Наушники приветствуются</span>
           </div>
           <p class="audio-status" id="audio-status" hidden></p>
         </div>
@@ -85,79 +85,34 @@
         <span class="footer-mark" aria-hidden="true">35</span>
         Код Независимости
       </div>
-      <p class="footer-note">Следующая станция открывается только по QR-коду на локации.</p>
+      <p class="footer-note">Школьный квест · 35 лет Независимости Казахстана</p>
     </div>
   </footer>
 
-  <script type="application/json" id="station-data">
-{
+  <script type="application/json" id="station-data">{
   "slug": "station-7",
   "number": 7,
   "title": "Мелодия степи",
   "location": "Музыкальный кабинет или актовый зал",
   "theme": "Домбра и казахская музыка",
   "secret": "Т",
-  "intro": "Домбра — голос казахской степи, способный рассказать о радости, тревоге и свободе без единого слова. В плеере звучит кюй «Адай» в инструментальной версии. Вопросы посвящены домбре и казахской музыкальной традиции.",
+  "intro": "Включи звук на телефоне (или надень наушники). Угадай великий кюй и забери 7-ю букву.",
   "questions": [
     {
-      "question": "Сколько струн у традиционной казахской домбры?",
+      "question": "Какой кюй вы прослушали?",
       "options": [
-        "Три",
-        "Четыре",
-        "Две",
-        "Пять"
-      ],
-      "correct": 2
-    },
-    {
-      "question": "Как называется инструментальная пьеса для домбры?",
-      "options": [
-        "Күй",
-        "Айтыс",
-        "Жыр",
-        "Толғау"
-      ],
-      "correct": 0
-    },
-    {
-      "question": "Кто является автором кюя «Адай»?",
-      "options": [
-        "Мукан Тулебаев",
-        "Шамши Калдаяков",
-        "Нургиса Тлендиев",
-        "Курмангазы Сагырбайулы"
-      ],
-      "correct": 3
-    },
-    {
-      "question": "Какой казахский струнный инструмент играют смычком?",
-      "options": [
-        "Домбра",
-        "Кобыз",
-        "Сазсырнай",
-        "Дауылпаз"
+        "Балбырауын",
+        "Адай",
+        "Сарыарқа",
+        "Кішкентай"
       ],
       "correct": 1
-    },
-    {
-      "question": "Какой материал традиционно используют для корпуса домбры?",
-      "options": [
-        "Дерево",
-        "Металл",
-        "Стекло",
-        "Кость"
-      ],
-      "correct": 0
     }
   ],
   "hint": {
-    "text": "Где изучают законы природы, силу притяжения и движение планет, — оттуда начинается дорога к звёздам.",
-    "nextLocation": "Кабинет физики",
-    "nextLabel": "Станция 8 · Дорога к звёздам",
-    "nextSlug": "station-8"
+    "text": "Поднимаем взгляд вверх: ищи кабинет, откуда ближе всего к звездам и Байконуру."
   }
-}
-  </script>
+}</script>
   <script src="../../config/config.js"></script>
   <script src="../../assets/js/core.js"></script>
   <script src="../../assets/js/station.js"></script>

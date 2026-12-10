@@ -45,7 +45,7 @@
             <p class="station-intro" data-station-intro>Загрузка описания станции…</p>
             <div class="station-meta">
               <span class="meta-chip"><span class="dot"></span><span data-station-theme>Тема станции</span></span>
-              <span class="meta-chip">5 вопросов</span>
+              <span class="meta-chip" data-question-count>5 вопросов</span>
               <span class="meta-chip" data-secret-locked hidden>Элемент скрыт до прохождения</span>
             </div>
           </div>
@@ -73,19 +73,18 @@
         <span class="footer-mark" aria-hidden="true">35</span>
         Код Независимости
       </div>
-      <p class="footer-note">Следующая станция открывается только по QR-коду на локации.</p>
+      <p class="footer-note">Школьный квест · 35 лет Независимости Казахстана</p>
     </div>
   </footer>
 
-  <script type="application/json" id="station-data">
-{
+  <script type="application/json" id="station-data">{
   "slug": "station-8",
   "number": 8,
   "title": "Дорога к звёздам",
   "location": "Кабинет физики",
   "theme": "Байконур и казахстанские космонавты",
   "secret": "А",
-  "intro": "Байконур — первый космодром планеты и место, откуда человечество сделало шаг к звёздам. Здесь начиналась эра космоса, и здесь Казахстан навсегда вписал своё имя в мировую историю.",
+  "intro": "Казахстан — космическая гавань планеты. Вспомни имена наших героев-космонавтов и получи 8-ю букву.",
   "questions": [
     {
       "question": "Где находится космодром Байконур?",
@@ -139,13 +138,9 @@
     }
   ],
   "hint": {
-    "text": "Спуститесь туда, где всех встречает главный вход, кипит жизнь и бьётся сердце школы.",
-    "nextLocation": "Фойе",
-    "nextLabel": "Станция 9 · Сердце страны",
-    "nextSlug": "station-9"
+    "text": "Спускайся к главным воротам нашей школы!"
   }
-}
-  </script>
+}</script>
   <script src="../../config/config.js"></script>
   <script src="../../assets/js/core.js"></script>
   <script src="../../assets/js/station.js"></script>
